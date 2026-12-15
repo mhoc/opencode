@@ -82,6 +82,7 @@ import { DialogGoUpsell } from "../../component/dialog-go-upsell"
 import { UsageLimitNotice, useLimitNotice, useUsageAlerts } from "../../component/usage"
 import { useStorage } from "../../context/storage"
 import { Composer } from "./composer"
+import { createAutomations } from "./composer/automations"
 import { busyCounts, busyTab } from "./composer/tabs"
 import { filetype } from "../../util/filetype"
 import parsers from "../../parsers-config"
@@ -259,7 +260,9 @@ export function Session(props: {
       item.delivery === "queue" ? [{ id: item.id, text: item.payload.text, payload: item.payload }] : [],
     ),
   )
-  const openingTab = () => busyTab(busyCounts({ data, sessionID: route.sessionID, location: location() }))
+  const automations = createAutomations(createMemo(() => session()?.location.directory))
+  const openingTab = () =>
+    busyTab(busyCounts({ data, sessionID: route.sessionID, location: location() }), automations.rows().length)
   const mediaSources = useMediaSources()
   const client = useClient()
   const visible = createMemo(() =>
@@ -1683,7 +1686,8 @@ export function Session(props: {
       id: "session.child.first",
       group: "Session",
       run: (tab?: string) => {
-        if (tab === "shell" || tab === "subagents" || tab === "scripts") setComposer({ open: true, tab })
+        if (tab === "shell" || tab === "subagents" || tab === "scripts" || tab === "automations")
+          setComposer({ open: true, tab })
         else if (composer.open || session()?.parentID) setComposer("open", false)
         else setComposer({ open: true, tab: openingTab() })
         dialog.clear()
@@ -1778,6 +1782,7 @@ export function Session(props: {
     <context.Provider
       value={{
         anchors,
+        automations,
         groupExpanded,
         setGroupExpanded,
         get width() {

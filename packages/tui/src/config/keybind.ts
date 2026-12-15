@@ -259,6 +259,8 @@ export const Definitions = {
   "composer.script.up": keybind("up", "Previous script"),
   "composer.script.down": keybind("down", "Next script"),
   "composer.script.cancel": keybind("ctrl+d", "Cancel script"),
+  "composer.automation.pause": keybind("space", "Pause automation"),
+  "composer.automation.delete": keybind("ctrl+d", "Delete automation"),
   "composer.terminal.up": keybind("up,k", "Previous terminal"),
   "composer.terminal.down": keybind("down,j", "Next terminal"),
   "composer.terminal.select": keybind("return", "Select terminal"),

@@ -1,11 +1,12 @@
 import { Plugin } from "@opencode/plugin/tui"
-import { createMemo, createSignal, Match, Show, Switch } from "solid-js"
+import { createMemo, createSignal, useContext, Match, Show, Switch } from "solid-js"
 import { contextUsage, formatContextUsage } from "../../util/session"
 import { useTerminalDimensions } from "../../util/terminal-dimensions"
 import { TextAttributes } from "@opentui/core"
 import { useInteractivity } from "../../context/interactivity"
 import { stringWidth } from "../../util/string-width"
 import { createGoal, GoalStatus } from "./goal"
+import { context } from "../../routes/session/render-context"
 import { busyCounts, busyTab } from "../../routes/session/composer/tabs"
 import { useConfig } from "../../config"
 
@@ -28,6 +29,8 @@ export function PromptFooter(props: {
       ? busyCounts({ data: props.context.data, sessionID: props.sessionID, location: props.context.location })
       : { scripts: 0, subagents: 0, shells: 0 },
   )
+  const session = useContext(context)
+  const automations = () => session?.automations?.rows().length ?? 0
   const scripts = createMemo(() => label(counts().scripts, "script"))
   const subagents = createMemo(() => label(counts().subagents, "subagent"))
   const shells = createMemo(() => label(counts().shells, "shell"))
@@ -46,13 +49,17 @@ export function PromptFooter(props: {
       cost > 0 ? money.format(cost) : undefined,
     ].filter((item): item is string => Boolean(item))
   })
-  const live = createMemo(() => [scripts(), subagents(), shells()].filter((item): item is string => Boolean(item)))
+  const live = createMemo(() =>
+    [scripts(), subagents(), shells(), label(automations(), "automation")].filter((item): item is string =>
+      Boolean(item),
+    ),
+  )
   const goal = createGoal(props.context, () => props.sessionID)
   // Prompt hints read as disabled while the session does not own input, e.g. while a side panel is focused.
   const interactive = useInteractivity()
   const shortcut = (id: string) => props.context.keymap.shortcuts(id)[0]
   const layout = createMemo(() => {
-    const hints = props.hints !== false
+    const hints = props.hints !== false && (!automations() || dimensions().width >= 60)
     const command = hints ? shortcut("command.palette.show") : undefined
     if (status().length === 0) return { usage: false, shortcuts: hints && dimensions().width >= 44 }
     return promptFooterLayout({
@@ -73,7 +80,9 @@ export function PromptFooter(props: {
                   flexShrink={0}
                   onMouseOver={() => setLiveHovered(true)}
                   onMouseOut={() => setLiveHovered(false)}
-                  onMouseUp={() => props.context.keymap.dispatch("session.child.first", busyTab(counts()))}
+                  onMouseUp={() =>
+                    props.context.keymap.dispatch("session.child.first", busyTab(counts(), automations()))
+                  }
                 >
                   <text
                     fg={liveHovered() ? props.context.theme.text.base : props.context.theme.text.muted}

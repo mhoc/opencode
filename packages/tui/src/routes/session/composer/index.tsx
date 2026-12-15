@@ -4,6 +4,7 @@ import { useTheme } from "../../../context/theme"
 import { SplitBorder } from "../../../ui/border"
 import { Keymap } from "../../../context/keymap"
 import { SubagentsTab } from "./subagents-tab"
+import { AutomationsTab } from "./automations-tab"
 import { ShellTab } from "./shell-tab"
 import { ScriptsTab } from "./scripts-tab"
 import { TerminalsTab } from "./terminals-tab"
@@ -88,7 +89,7 @@ export function Composer(props: ComposerProps) {
                   </text>
                 }
               >
-                <box flexDirection="row" gap={2}>
+                <box flexDirection="row" flexWrap="wrap" flexShrink={1} columnGap={2}>
                   <For each={tabList()}>
                     {(t) => {
                       const isActive = createMemo(() => tabs.active() === t.id)
@@ -112,6 +113,7 @@ export function Composer(props: ComposerProps) {
             <SubagentsTab sessionID={props.sessionID} />
             <ShellTab sessionID={props.sessionID} />
             <ScriptsTab sessionID={props.sessionID} />
+            <AutomationsTab />
             <Show when={props.terminals}>
               <TerminalsTab sessionID={props.sessionID} visibleTerminalID={props.visibleTerminalID} />
             </Show>
